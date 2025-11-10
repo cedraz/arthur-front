@@ -1,12 +1,13 @@
 // src/App.tsx
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './hooks/useAuth';
-import { ProtectedRoute } from './components/Layout/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import DashboardPage from './pages/DashboardPage';
+import React from 'react';
+import { ProtectedRoute } from './components/layout/ProtectedRoute';
+import FindPersonPage from './pages/FindPersonPage';
 
-function AppRoutes(): JSX.Element {
+function AppRoutes(): React.JSX.Element {
   const { isAuthenticated } = useAuth();
 
   return (
@@ -17,9 +18,9 @@ function AppRoutes(): JSX.Element {
       <Route path="/register" element={<RegisterPage />} />
       
       {/* Rota Protegida */}
-      <Route path="/dashboard" element={
+      <Route path="/find-by-person" element={
         <ProtectedRoute>
-          <DashboardPage />
+          <FindPersonPage />
         </ProtectedRoute>
       } />
       
@@ -29,7 +30,7 @@ function AppRoutes(): JSX.Element {
 }
 
 // O App final que encapsula o contexto de autenticação
-export default function App(): JSX.Element {
+export default function App(): React.JSX.Element {
   return (
     <BrowserRouter>
       <AuthProvider>

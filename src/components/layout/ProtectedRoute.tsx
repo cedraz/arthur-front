@@ -1,13 +1,13 @@
 // src/components/Layout/ProtectedRoute.tsx
-import React, { ReactNode } from 'react';
+import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 interface ProtectedRouteProps {
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
-export function ProtectedRoute({ children }: ProtectedRouteProps): JSX.Element {
+export function ProtectedRoute({ children }: ProtectedRouteProps): React.JSX.Element {
   const { isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {

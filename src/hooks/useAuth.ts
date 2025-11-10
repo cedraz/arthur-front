@@ -1,11 +1,12 @@
 // src/hooks/useAuth.tsx
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState } from 'react';
 import { getToken, logout } from '../services/auth';
-import { AuthContextType } from '../types';
+import type { AuthContextType } from '../types';
+
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(!!getToken());
   const [loading, setLoading] = useState<boolean>(false);
 
@@ -26,11 +27,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     handleLogout,
   };
 
-  return (
-    <AuthContext.Provider value={contextValue}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return React.createElement(AuthContext.Provider, { value: contextValue }, children);
 };
 
 export const useAuth = (): AuthContextType => {

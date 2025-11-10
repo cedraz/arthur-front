@@ -13,6 +13,7 @@ export async function register(name: string, { email, password }: AuthCredential
   });
 
   const data = await response.json();
+  console.log('Resposta do registro:', data);
   if (!response.ok) {
     throw new Error(data.message || 'Falha no registro.');
   }
@@ -27,7 +28,9 @@ export async function login({ email, password }: AuthCredentials): Promise<strin
 
   const data: LoginResponse = await response.json();
 
-  if (!response.ok || !data.auth || !data.token) {
+  console.log('Resposta do login:', data);
+
+  if (!response.ok) {
     throw new Error(data.message || 'Email ou senha inválidos.');
   }
 

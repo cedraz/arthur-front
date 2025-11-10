@@ -24,14 +24,3 @@ export const Loading: React.FC = () => {
   );
 };
 
-// Se você precisar de um spinner simples em CSS:
-// No seu index.css, adicione algo como:
-/*
-.spinner p {
-    animation: spin 1s linear infinite;
-}
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-*/

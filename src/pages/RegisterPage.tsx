@@ -1,97 +1,92 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { register } from '../services/auth';
 import { useAuth } from '../hooks/useAuth';
-import { getToken } from '../services/auth';
-// Importe o serviço de CRUD (Criação, Leitura, Atualização, Deleção)
-// import * as crudService from '../services/crudService'; // Crie este arquivo
+// import Loading from '../components/Loading'; // Se estiver usando
 
-const API_URL = import.meta.env.VITE_API_URL;
+export default function RegisterPage(): React.JSX.Element {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const { loading, setLoading } = useAuth();
+  const navigate = useNavigate();
 
-// Função genérica para chamada autenticada
-async function authenticatedFetch(endpoint, options = {}) {
-    const token = getToken();
-    if (!token) {
-        throw new Error("Token não encontrado. Faça login novamente.");
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      await register(name, { email, password });
+      toast.success('Cadastro realizado com sucesso! Faça login agora.');
+      navigate('/login');
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido ao tentar cadastrar.';
+      console.error('Erro de registro:', errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    const defaultOptions = {
-        headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`, // Seu backend LoginJWT espera 'Bearer <token>'
-        },
-        ...options,
-    };
-
-    const response = await fetch(`${API_URL}${endpoint}`, defaultOptions);
-
-    if (response.status === 401 || response.status === 403) {
-        // Token inválido/expirado/não autorizado
-        throw new Error("Sessão expirada. Faça login novamente.");
-    }
-
-    const data = await response.json();
-    if (!response.ok) {
-        throw new Error(data.message || 'Erro na requisição.');
-    }
-    return data;
-}
-
-
-export default function DashboardPage() {
-    const { handleLogout } = useAuth();
-    const [items, setItems] = useState([]);
-    const [loading, setLoading] = useState(true);
-
-    // --- Exemplo de Busca (GET) com Token ---
-    const fetchItems = async () => {
-        try {
-            setLoading(true);
-            // Substitua '/items' pelo endpoint de busca da sua API (ex: GET /user/items)
-            const data = await authenticatedFetch('/user/items', { method: 'GET' });
-            setItems(data);
-            toast.success("Items carregados com sucesso!");
-        } catch (error) {
-            console.error('Erro ao buscar items:', error);
-            toast.error(error.message);
-            if (error.message.includes("expirada") || error.message.includes("Token")) {
-                // Se o erro for de autenticação, força o logout
-                handleLogout();
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        fetchItems();
-    }, []);
-
-    // --- Função de Logout ---
-    const handleLogoutClick = () => {
-        handleLogout();
-        toast.info("Você foi desconectado.");
-    };
-
-    // Implementar aqui: Criação (POST), Edição (PUT), Deleção (DELETE) com `authenticatedFetch`
-    // ...
-
-    return (
-        <div className="dashboard-container">
-            <h2>Área Logada (Dashboard)</h2>
-            <p>Bem-vindo! Você está autenticado com sucesso.</p>
-
-            <button onClick={handleLogoutClick}>Sair (Logout)</button>
-
-            <h3>Seus Items</h3>
-            {loading ? <p>Carregando items...</p> : (
-                <ul>
-                    {items.map(item => (
-                        <li key={item.id}>{item.name}</li> // Adapte para os campos do seu item
-                    ))}
-                </ul>
-            )}
-
-            {/* Adicione aqui os formulários e botões para Criar, Editar e Deletar Items */}
-        </div>
-    );
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
+      <div className="w-full max-w-md bg-white rounded-lg shadow-md p-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-6 text-center">Criar Nova Conta</h2>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700">Nome</label>
+            <input
+              id="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Seu Nome Completo"
+              required
+              className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Seu Melhor Email"
+              required
+              className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="password" className="block text-sm font-medium text-gray-700">Senha</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Senha Segura"
+              required
+              className="mt-1 w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full py-2 px-4 text-white font-semibold rounded-md transition-colors ${
+              loading ? 'bg-gray-400 cursor-not-allowed' : 'bg-green-600 hover:bg-green-700'
+            }`}
+          >
+            {loading ? 'Cadastrando...' : 'Cadastrar'}
+          </button>
+        </form>
+        <p className="mt-4 text-sm text-center text-gray-600">
+          Já tem uma conta?{' '}
+          <a href="/login" className="text-green-600 hover:underline font-medium">
+            Entre aqui
+          </a>
+        </p>
+      </div>
+    </div>
+  );
 }
